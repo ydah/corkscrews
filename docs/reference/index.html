@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reference Guide | corkscrews</title>
+  <meta name="description" content="Causal profiling toolkit for Ruby that estimates which lines or waits would actually improve throughput or latency.">
+  <link rel="icon" href="../gem.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <nav aria-label="Project">
+    <a class="brand" href="../"><img src="../gem.svg" width="36" height="36" alt="">corkscrews</a>
+    <a href="https://github.com/ydah/corkscrews">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+<main class="manual">
+  <aside><details open><summary>On this page</summary>
+<a href="#usage">Usage</a>
+<a class="sub" href="#usage-1">Progress Points</a>
+<a class="sub" href="#usage-2">Native Signal Source</a>
+<a href="#validation">Validation</a>
+</details></aside>
+  <article>
+    <h1>Reference Guide</h1>
+    <p>Examples and options from the <a href="https://github.com/ydah/corkscrews#readme">corkscrews README on main</a>. Check the <a href="https://rubygems.org/gems/corkscrews">published version</a> for release availability.</p>
+<h2 id="usage">Usage</h2>
+<p>Profile an existing Ruby command with the CLI:</p>
+<pre><code class="language-sh">corkscrews run --repeat 3 --targets both --output run.corkscrews.ndjson -- ruby app.rb
+</code></pre>
+<p>Generate reports from the recorded NDJSON file:</p>
+<pre><code class="language-sh">corkscrews report --html report.html --firefox profile.json run.corkscrews.ndjson
+</code></pre>
+<p><code>--firefox</code> writes an aggregate Firefox Profiler JSON with thread, sample,
+stack, frame, function, marker, and string tables. It includes target summary
+markers and round timeline markers derived from Corkscrews' NDJSON records.</p>
+<h3 id="usage-1">Progress Points</h3>
+<p>Application code can provide throughput and latency points:</p>
+<pre><code class="language-ruby">require &quot;corkscrews&quot;
+
+Corkscrews.latency_begin(:request)
+do_work
+Corkscrews.progress(:request)
+Corkscrews.latency_end(:request)
+</code></pre>
+<p><code>--targets lines</code> records line targets. <code>--targets waits</code> or <code>--targets both</code>
+also enables Ruby-level wrappers for <code>Mutex</code>, <code>Thread::Queue</code>,
+<code>Thread::SizedQueue</code>, <code>Thread::ConditionVariable</code>, <code>Kernel.sleep</code>, and <code>IO</code>.</p>
+<h3 id="usage-2">Native Signal Source</h3>
+<p>The default signal source is Ruby's <code>setitimer</code> path. The native monitor can
+deliver <code>SIGPROF</code> to the registered profiling thread by setting
+<code>CORKSCREWS_NATIVE_SIGNALS=1</code>; this path is recorded in native counters and kept
+opt-in because direct pthread signal delivery can conflict with platform signal
+handling in embedded Ruby processes.</p>
+<h2 id="validation">Validation</h2>
+<p>Run the bundled validation harness:</p>
+<pre><code class="language-sh">corkscrews validate --quick
+corkscrews validate
+</code></pre>
+<p>The validation harness includes benchmark manifests for serial CPU hotspots,
+false hotspots under concurrency, I/O wait, lock contention, GVL contention, GC
+pressure, queue pipeline behavior, and native-call attribution smoke coverage.</p>
+  </article>
+</main>
+<footer>
+  <a href="https://rubygems.org/gems/corkscrews">RubyGems</a>
+  <a href="https://github.com/ydah/corkscrews#readme">README</a>
+  <a href="https://github.com/ydah/corkscrews/issues">Issues</a>
+</footer>
+</body>
+</html>
